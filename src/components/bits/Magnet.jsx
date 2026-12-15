@@ -5,79 +5,71 @@
  * lugar del muelle propio, con un tope de desplazamiento para que el texto siga legible.
  * Solo actúa con puntero fino y sin movimiento reducido; vuelve a su sitio al salir del radio.
  */
-import { useEffect, useRef } from "react";
-import { gsap } from "../../motion/gsap.js";
+import { useEffect, useRef } from 'react'
+import { gsap } from '../../motion/gsap.js'
 
-const FINE = "(hover: hover) and (pointer: fine)";
-const NO_REDUCE = "(prefers-reduced-motion: no-preference)";
+const FINE = '(hover: hover) and (pointer: fine)'
+const NO_REDUCE = '(prefers-reduced-motion: no-preference)'
 
 /**
  * @param {number} [padding] px alrededor del elemento donde el cursor ya lo atrae
  * @param {number} [strength] cuanto mayor, menos se mueve (offset = distancia / strength)
  * @param {number} [max] px: desplazamiento máximo por eje
  */
-export default function Magnet({
-  children,
-  padding = 120,
-  strength = 10,
-  max = 16,
-  className = "",
-}) {
-  const ref = useRef(null);
+export default function Magnet({ children, padding = 120, strength = 10, max = 16, className = '' }) {
+  const ref = useRef(null)
 
   useEffect(() => {
-    const el = ref.current;
-    const mm = gsap.matchMedia();
+    const el = ref.current
+    const mm = gsap.matchMedia()
     mm.add(`${FINE} and ${NO_REDUCE}`, () => {
-      const opts = { duration: 0.6, ease: "out" };
-      const toX = gsap.quickTo(el, "x", opts);
-      const toY = gsap.quickTo(el, "y", opts);
-      const clamp = gsap.utils.clamp(-max, max);
-      let active = false;
+      const opts = { duration: 0.6, ease: 'out' }
+      const toX = gsap.quickTo(el, 'x', opts)
+      const toY = gsap.quickTo(el, 'y', opts)
+      const clamp = gsap.utils.clamp(-max, max)
+      let active = false
 
       const onMove = (e) => {
-        const r = el.getBoundingClientRect();
+        const r = el.getBoundingClientRect()
         // r incluye el desplazamiento actual: se descuenta para medir contra la posición de reposo.
-        const x = gsap.getProperty(el, "x");
-        const y = gsap.getProperty(el, "y");
-        const cx = r.left - x + r.width / 2;
-        const cy = r.top - y + r.height / 2;
-        const dx = e.clientX - cx;
-        const dy = e.clientY - cy;
-        const near =
-          Math.abs(dx) < r.width / 2 + padding &&
-          Math.abs(dy) < r.height / 2 + padding;
+        const x = gsap.getProperty(el, 'x')
+        const y = gsap.getProperty(el, 'y')
+        const cx = r.left - x + r.width / 2
+        const cy = r.top - y + r.height / 2
+        const dx = e.clientX - cx
+        const dy = e.clientY - cy
+        const near = Math.abs(dx) < r.width / 2 + padding && Math.abs(dy) < r.height / 2 + padding
         if (near) {
-          active = true;
-          toX(clamp(dx / strength));
-          toY(clamp(dy / strength));
+          active = true
+          toX(clamp(dx / strength))
+          toY(clamp(dy / strength))
         } else if (active) {
-          active = false;
-          toX(0);
-          toY(0);
+          active = false
+          toX(0)
+          toY(0)
         }
-      };
+      }
       const onLeave = () => {
-        if (!active) return;
-        active = false;
-        toX(0);
-        toY(0);
-      };
+        if (!active) return
+        active = false
+        toX(0)
+        toY(0)
+      }
 
-      window.addEventListener("pointermove", onMove, { passive: true });
-      document.documentElement.addEventListener("pointerleave", onLeave);
+      window.addEventListener('pointermove', onMove, { passive: true })
+      document.documentElement.addEventListener('pointerleave', onLeave)
       return () => {
-        window.removeEventListener("pointermove", onMove);
-        document.documentElement.removeEventListener("pointerleave", onLeave);
-        gsap.set(el, { clearProps: "transform" });
-      };
-    });
-    return () => mm.revert();
-  }, [padding, strength, max]);
+        window.removeEventListener('pointermove', onMove)
+        document.documentElement.removeEventListener('pointerleave', onLeave)
+        gsap.set(el, { clearProps: 'transform' })
+      }
+    })
+    return () => mm.revert()
+  }, [padding, strength, max])
 
   return (
     <div ref={ref} className={className}>
       {children}
     </div>
-  );
+  )
 }
