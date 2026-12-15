@@ -1,0 +1,135 @@
+/* Stack: seis capacidades a tamaño display sobre campo de tinta, cada una con sus herramientas,
+   y debajo una cinta de tecnologías a dos filas cuya velocidad sigue al scroll. */
+
+.stack {
+  --stack-dim: color-mix(in srgb, var(--stone), var(--ink) 30%);
+
+  position: relative;
+  overflow: hidden; /* la cinta se recorta limpia en los márgenes de la sección */
+  padding-block: clamp(120px, 16vh, 200px);
+  background: var(--ink);
+  color: var(--stone);
+}
+
+.stack :focus-visible {
+  outline-color: var(--stone);
+}
+
+.stack__title {
+  margin: 0;
+  padding: 0 var(--m) clamp(40px, 6vh, 80px);
+  font-size: var(--step-head);
+  font-weight: 640;
+  font-variation-settings: 'opsz' 96;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+
+.stack__list {
+  margin: 0;
+  padding: 0 var(--m);
+}
+
+.stack__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 6px;
+  padding-block: clamp(14px, 2vh, 22px);
+}
+
+/* Una capacidad por línea en todos los anchos: el tamaño se ajusta para que «Identidad & Azure»
+   (la más larga) quepa dentro de los márgenes. */
+.stack__line {
+  margin: 0;
+  font-size: clamp(30px, 11.6vw, 56px);
+  font-weight: 640;
+  font-variation-settings: 'opsz' 96;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+
+/* Caja de la máscara: recorta el título mientras sube; el relleno deja sitio a astas y rabos. */
+.stack__mask {
+  display: block;
+  overflow: hidden;
+  padding-block: 0.08em;
+  margin-block: -0.08em;
+}
+
+.stack__name {
+  display: block;
+}
+
+.stack__tools {
+  max-width: 52ch;
+  margin: 0;
+  color: var(--stack-dim);
+  font-size: var(--step-body);
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+@media (min-width: 900px) {
+  .stack__row {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: clamp(32px, 4vw, 72px);
+    align-items: center;
+    padding-block: clamp(10px, 1.6vh, 18px);
+  }
+
+  .stack__line {
+    font-size: clamp(56px, 6.6vw, 150px);
+  }
+}
+
+/* ---------- Cinta ---------- */
+
+.stack__ribbon {
+  margin-top: clamp(72px, 12vh, 140px);
+  color: color-mix(in srgb, var(--stone), var(--ink) 40%);
+  font-size: clamp(40px, 6vw, 96px);
+  font-weight: 560;
+  font-variation-settings: 'opsz' 96;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.sv {
+  display: grid;
+  gap: 0.15em;
+}
+
+.sv__row {
+  overflow: hidden;
+}
+
+.sv__track {
+  display: flex;
+  width: max-content;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.sv__copy {
+  display: flex;
+  flex: none;
+  gap: var(--sv-gap);
+  padding-right: var(--sv-gap);
+}
+
+/* Movimiento reducido: cinta estática, legible, que envuelve dentro de los márgenes. */
+.sv--static {
+  padding-inline: var(--m);
+}
+
+.sv--static .sv__track {
+  width: auto;
+  white-space: normal;
+}
+
+.sv--static .sv__copy {
+  flex-wrap: wrap;
+  gap: 0.1em 0.6em;
+  padding-right: 0;
+}
