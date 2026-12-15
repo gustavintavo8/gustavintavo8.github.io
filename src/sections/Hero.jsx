@@ -352,7 +352,7 @@ export default function Hero() {
       <div className="hero__foot">
         <p className="hero__lede">
           Desarrollador backend .NET en Kirey: construyo la identidad digital de los fans de Sportian
-          y productos con IA que ya están en producción.
+          y productos que ya están en producción.
         </p>
         <Link className="hero__hint" to="#token">
           Descifra tu token
