@@ -76,7 +76,7 @@ pre {
   }
 
   .btn--soft:not(:disabled):hover {
-    background-color: #d2cdc5;
+    background-color: color-mix(in srgb, var(--stone-2), var(--ink) 7%);
   }
 }
 

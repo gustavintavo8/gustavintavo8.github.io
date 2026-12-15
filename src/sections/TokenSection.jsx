@@ -52,6 +52,8 @@ const noise = (n) => Array.from({ length: n }, () => CHARS[Math.floor(Math.rando
 const placeholderFor = (key, final) =>
   noise(final ? [...final].length : (PLACEHOLDER_LEN[key] ?? 14))
 
+const query = (root, key) => root?.querySelector(`[data-key="${key}"]`)
+
 export default function TokenSection() {
   const rootRef = useRef(null)
   const copiedTimer = useRef(0)
@@ -71,9 +73,42 @@ export default function TokenSection() {
     expLive: false,
     shown: new Map(), // clave → texto final ya mostrado (o en camino)
     aborts: new Map(), // clave → AbortController del descifrado en curso
+    lit: false, // rotulador pintado
   })
 
-  const el = (key) => rootRef.current?.querySelector(`[data-key="${key}"]`)
+  // Rotulador: una barra plana por línea que ocupa la firma (siguen el ajuste de línea).
+  const layoutHighlight = useCallback(() => {
+    const root = rootRef.current
+    const layer = root?.querySelector('.decoded__hl')
+    const seg = query(root, 'signature')
+    const pre = root?.querySelector('.decoded__jwt')
+    if (!layer || !seg || !pre) return
+    const base = pre.getBoundingClientRect()
+    const bars = [...seg.getClientRects()]
+      .filter((rc) => rc.width > 0)
+      .map((rc) => {
+        const bar = document.createElement('span')
+        bar.className = 'decoded__hl-bar'
+        bar.style.left = `${rc.left - base.left}px`
+        bar.style.top = `${rc.top - base.top}px`
+        bar.style.width = `${rc.width}px`
+        bar.style.height = `${rc.height}px`
+        return bar
+      })
+    layer.replaceChildren(...bars)
+    if (!run.current.lit) gsap.set(bars, { scaleX: 0 })
+  }, [])
+
+  const sweep = useCallback((delay, duration) => {
+    const bars = rootRef.current?.querySelectorAll('.decoded__hl-bar')
+    if (!bars?.length) return
+    run.current.lit = true
+    gsap.fromTo(
+      bars,
+      { scaleX: 0 },
+      { scaleX: 1, duration, delay, ease: 'out', stagger: duration * 0.6, overwrite: true },
+    )
+  }, [])
 
   const decode = useCallback(
     (tok, { duration, stagger, instant }) => {
@@ -82,7 +117,7 @@ export default function TokenSection() {
       let order = 0
       let changedSig = false
       for (const key of [...ROWS, ...SEGMENTS]) {
-        const node = el(key)
+        const node = query(rootRef.current, key)
         const final = values[key]
         if (!node || final == null || r.shown.get(key) === final) continue
         r.aborts.get(key)?.abort()
@@ -97,7 +132,12 @@ export default function TokenSection() {
           reduced: instant,
           signal: ctl.signal,
         }).then(() => {
-          if (key === 'exp' && !ctl.signal.aborted) r.expLive = true
+          if (key !== 'exp' || ctl.signal.aborted) return
+          // Al resolver, la hora ya ha avanzado: se recalcula antes de pasar al intervalo vivo.
+          const text = remaining(tok)
+          node.textContent = text
+          r.shown.set('exp', text)
+          r.expLive = true
         })
         order += 1
       }
@@ -110,7 +150,7 @@ export default function TokenSection() {
   const placeholders = useCallback((tok) => {
     const values = finals(tok)
     for (const key of [...ROWS, ...SEGMENTS]) {
-      const node = el(key)
+      const node = query(rootRef.current, key)
       if (node && key !== 'picture') node.textContent = placeholderFor(key, values[key])
     }
   }, [])
@@ -119,12 +159,15 @@ export default function TokenSection() {
   useLayoutEffect(() => {
     const r = run.current
     if (reduced) {
+      r.lit = true
       decode(token, { duration: 1, stagger: 0, instant: true })
       r.expLive = !!token
+      layoutHighlight()
       return
     }
     if (!r.entered) {
       placeholders(token)
+      layoutHighlight()
       return
     }
     const first = !r.shown.has('signature')
@@ -133,18 +176,28 @@ export default function TokenSection() {
       stagger: first ? STAGGER : 0,
       instant: false,
     })
-    const mark = el('signature')
-    if (changedSig && mark) {
-      gsap.fromTo(mark, { '--sweep': 0 }, { '--sweep': 100, duration: 0.5, ease: 'out', overwrite: true })
+    if (changedSig) {
+      layoutHighlight()
+      sweep(0, 0.4)
     }
-  }, [token, reduced, decode, placeholders])
+  }, [token, reduced, decode, placeholders, layoutHighlight, sweep])
+
+  // El ajuste de línea cambia con el ancho y al cargar la fuente: las barras se recolocan.
+  useEffect(() => {
+    const pre = rootRef.current?.querySelector('.decoded__jwt')
+    if (!pre) return undefined
+    const ro = new ResizeObserver(() => layoutHighlight())
+    ro.observe(pre)
+    document.fonts?.ready?.then(layoutHighlight, () => {})
+    return () => ro.disconnect()
+  }, [layoutHighlight])
 
   // Cuenta atrás: un único intervalo que escribe en un nodo de texto, sin renderizar la sección.
   useEffect(() => {
     if (!token) return undefined
     const id = setInterval(() => {
       const r = run.current
-      const node = el('exp')
+      const node = query(rootRef.current, 'exp')
       if (r.expLive && node) {
         const text = remaining(token)
         if (node.textContent !== text) node.textContent = text
@@ -168,24 +221,31 @@ export default function TokenSection() {
 
   useGSAP(
     () => {
-      if (reduced) return undefined
       const root = rootRef.current
       const r = run.current
+      const trigger = { trigger: root, start: 'top 65%', end: 'max', once: true } // 'max': también entra si se recarga más abajo
+
+      if (reduced) {
+        // Sin recorridos: un único fundido corto al entrar.
+        const targets = root.querySelectorAll('.decoded__jwt, .decoded__claims')
+        gsap.set(targets, { opacity: 0 })
+        ScrollTrigger.create({
+          ...trigger,
+          onEnter: () => gsap.to(targets, { opacity: 1, duration: 0.2, ease: 'out', clearProps: 'opacity' }),
+        })
+        return undefined
+      }
+
       const photo = root.querySelector('[data-key="picture"] img')
-      const sig = el('signature')
-      gsap.set(sig, { '--sweep': 0 })
       gsap.set(photo, { clipPath: 'inset(100% 0% 0% 0%)' })
 
       ScrollTrigger.create({
-        trigger: root,
-        start: 'top 65%',
-        end: 'max', // también entra si se recarga más abajo de la sección
-        once: true,
+        ...trigger,
         onEnter: () => {
           r.entered = true
-          const cur = tokenRef.current
-          decode(cur, { duration: ENTER_MS, stagger: STAGGER, instant: false })
-          gsap.to(sig, { '--sweep': 100, duration: 1.1, ease: 'out', delay: 0.2 })
+          decode(tokenRef.current, { duration: ENTER_MS, stagger: STAGGER, instant: false })
+          layoutHighlight()
+          sweep(0.2, 0.7)
           gsap.to(photo, {
             clipPath: 'inset(0% 0% 0% 0%)',
             duration: 1.1,
@@ -197,6 +257,7 @@ export default function TokenSection() {
       })
       return () => {
         r.entered = false
+        r.lit = false
       }
     },
     { scope: rootRef, dependencies: [reduced], revertOnUpdate: true },
@@ -233,7 +294,9 @@ export default function TokenSection() {
             ? ''
             : ' Pégalo en jwt.io y comprueba la firma con la clave «hablamos».'}
         </p>
-        <pre className="decoded__jwt">
+        <p className="sr-only">{token ? `Token: ${token.raw}` : ''}</p>
+        <pre className="decoded__jwt" aria-hidden="true">
+          <span className="decoded__hl" />
           <code>
             <span className="decoded__seg--h" data-key="header" />.
             <span className="decoded__seg--p" data-key="payload" />.

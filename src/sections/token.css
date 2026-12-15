@@ -4,7 +4,7 @@
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: 24px;
-  padding: clamp(96px, 16vh, 200px) var(--m);
+  padding: clamp(120px, 16vh, 200px) var(--m);
 }
 
 .decoded__text {
@@ -36,6 +36,12 @@
   line-height: 1.75;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  position: relative;
+}
+
+.decoded__jwt code {
+  position: relative;
+  z-index: 1;
 }
 
 .decoded__seg--h {
@@ -46,14 +52,23 @@
   color: var(--ink);
 }
 
-/* Rotulador: relleno plano que se pinta de izquierda a derecha (GSAP anima --sweep).
-   Sin JS, o con movimiento reducido, queda pintado entero. */
+/* Rotulador: barras planas (una por línea de la firma, las coloca JS) detrás del texto;
+   se pintan con scaleX desde la izquierda. Sin JS no hay barras ni se oculta nada. */
 .decoded__seg--s {
-  --sweep: 100;
-  background: linear-gradient(var(--acid), var(--acid)) no-repeat 0 0 / calc(var(--sweep) * 1%) 100%;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
   color: var(--ink);
+}
+
+.decoded__hl {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.decoded__hl-bar {
+  position: absolute;
+  background: var(--acid);
+  transform-origin: left center;
 }
 
 .decoded__actions {
@@ -70,9 +85,14 @@
   grid-template-columns: auto minmax(0, 1fr);
   column-gap: 28px;
   row-gap: 18px;
-  align-items: baseline;
+  align-items: start;
   margin: 0;
+  --claim: clamp(20px, 0.9vw + 12px, 26px);
   min-width: 0;
+}
+
+.decoded__claims dt {
+  line-height: calc(var(--claim) * 1.25);
 }
 
 .decoded__claims dt code {
@@ -82,7 +102,7 @@
 
 .decoded__claims dd {
   margin: 0;
-  font-size: clamp(20px, 0.9vw + 12px, 26px);
+  font-size: var(--claim);
   line-height: 1.25;
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
@@ -98,6 +118,10 @@
 }
 
 @media (max-width: 900px) {
+  .decoded {
+    padding-block: 88px;
+  }
+
   .decoded__text,
   .decoded__claims {
     grid-column: 1 / -1;
