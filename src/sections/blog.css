@@ -38,7 +38,8 @@
   overflow: hidden;
   padding: 28px var(--m) 32px;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 160ms var(--ease-out);
+  /* `scale` (propiedad propia), para no chocar con el transform inline que anima GSAP en la entrada */
+  transition: scale 160ms var(--ease-out);
 }
 
 .post-row:nth-child(even) {
@@ -57,7 +58,7 @@
 }
 
 .post-row:active {
-  transform: scale(0.99);
+  scale: 0.99;
 }
 
 .post-row:has(:focus-visible) {
