@@ -1,0 +1,20 @@
+:root {
+  --stone: #ebe9e5;
+  --stone-2: #dedad3;
+  --ink: #1a1918;
+  --ink-soft: #57534e;
+  --acid: #d4f217;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  --m: clamp(16px, 2vw, 28px);
+
+  --step-small: clamp(14px, 0.2vw + 13.2px, 15px);
+  --step-body: clamp(17px, 0.3vw + 15.8px, 19px);
+  --step-lead: clamp(20px, 1vw + 16px, 26px);
+  --step-head: clamp(36px, 4vw + 20px, 68px);
+
+  --font-sans: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
