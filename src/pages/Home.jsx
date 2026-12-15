@@ -6,6 +6,7 @@ import SEO from '../components/SEO'
 import Hero from '../sections/Hero'
 import TokenSection from '../sections/TokenSection'
 import Projects from '../sections/Projects'
+import Stats from '../sections/Stats'
 
 export default function Home() {
   return (
@@ -14,6 +15,7 @@ export default function Home() {
       <Hero />
       <TokenSection />
       <Projects />
+      <Stats />
       <AboutSection />
       <NowSection />
       <TrayectoriaSection />
