@@ -70,6 +70,11 @@ pre {
   color: var(--ink);
 }
 
+.btn--acid {
+  background-color: var(--acid);
+  color: var(--ink);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .btn:not(:disabled):hover {
     background-color: #000;
@@ -77,6 +82,10 @@ pre {
 
   .btn--soft:not(:disabled):hover {
     background-color: color-mix(in srgb, var(--stone-2), var(--ink) 7%);
+  }
+
+  .btn--acid:not(:disabled):hover {
+    background-color: color-mix(in srgb, var(--acid), var(--stone) 45%);
   }
 }
 

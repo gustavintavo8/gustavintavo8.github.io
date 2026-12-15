@@ -1,0 +1,229 @@
+/* Proyectos: campo de tinta con texto piedra. Un panel por proyecto; en escritorio cada
+   panel se fija y el siguiente sube por encima mientras el anterior se encoge y oscurece. */
+
+.work {
+  --work-dim: color-mix(in srgb, var(--stone), var(--ink) 30%);
+
+  position: relative;
+  isolation: isolate;
+  background: var(--ink);
+  color: var(--stone);
+}
+
+/* Sobre tinta, el contorno de foco en tinta no se vería. */
+.work :focus-visible {
+  outline-color: var(--stone);
+}
+
+/* Apertura del capítulo: la palabra a tamaño de cartel, el doble que los nombres. */
+.work__title {
+  margin: 0;
+  padding: clamp(96px, 14vh, 160px) var(--m) 0;
+  font-size: clamp(72px, 7vw + 50px, 200px);
+  font-weight: 640;
+  font-variation-settings: 'opsz' 96;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+}
+
+/* El panel es lo que se fija; la hoja de dentro es lo que se encoge (y su velo, lo que oscurece). */
+.work__panel {
+  position: relative;
+  background: var(--ink);
+}
+
+.work__sheet {
+  --work-text: clamp(16px, 0.1vw + 15.6px, 17px);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 40px;
+  padding: 72px var(--m) 96px;
+  background: var(--ink);
+}
+
+.work__veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- Texto ---------- */
+
+.work__name {
+  margin: 0;
+  font-size: clamp(44px, 14vw, 76px);
+  font-weight: 640;
+  font-variation-settings: 'opsz' 96;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  overflow-wrap: break-word;
+}
+
+.work__tagline {
+  max-width: 28ch;
+  margin: 20px 0 0;
+  font-size: var(--step-lead);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.work__year {
+  margin: 10px 0 0;
+  color: var(--work-dim);
+  font-size: var(--step-small);
+}
+
+.work__desc {
+  max-width: 56ch;
+  margin: 0;
+  color: var(--work-dim);
+  font-size: var(--work-text);
+  text-wrap: pretty;
+}
+
+.work__highlights {
+  display: grid;
+  gap: 12px;
+  max-width: 56ch;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--work-text);
+  line-height: 1.4;
+}
+
+.work__highlights li {
+  text-wrap: pretty;
+}
+
+.work__stack {
+  max-width: 56ch;
+  margin: 24px 0 0;
+  color: var(--work-dim);
+  font-size: var(--step-small);
+  line-height: 1.5;
+}
+
+.work__tech {
+  white-space: nowrap;
+}
+
+.work__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 32px;
+  margin-top: 32px;
+}
+
+.work__code {
+  display: inline-block;
+  color: var(--stone);
+  font-weight: 560;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--stone) 35%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  transition:
+    transform 160ms var(--ease-out),
+    text-decoration-color 200ms var(--ease-out),
+    text-underline-offset 200ms var(--ease-out);
+}
+
+.work__code:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .work__code:hover {
+    text-decoration-color: var(--stone);
+    text-underline-offset: 4px;
+  }
+}
+
+/* ---------- Capturas ---------- */
+
+/* Sin marco, sin sombra, esquinas rectas. La principal ocupa todo el ancho y la segunda,
+   más pequeña, baja escalonada a la derecha. */
+.work__shots {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  min-width: 0;
+}
+
+.work__frame {
+  overflow: hidden;
+  width: 100%;
+}
+
+.work__frame--aside {
+  width: 72%;
+}
+
+.work__frame img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}
+
+/* ---------- Escritorio ---------- */
+
+@media (min-width: 768px) {
+  .work__sheet {
+    min-height: 100vh;
+    min-height: 100svh;
+    align-content: center;
+    padding-block: clamp(40px, 7vh, 80px);
+  }
+
+  .work__shots {
+    gap: 20px;
+  }
+
+  .work__frame--aside {
+    width: 56%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .work__sheet {
+    grid-template-columns: minmax(0, 38fr) minmax(0, 58fr);
+    grid-template-rows: auto auto;
+    column-gap: clamp(40px, 4vw, 72px);
+    row-gap: 32px;
+  }
+
+  .work__head {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .work__body {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .work__shots {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+
+  .work__name {
+    font-size: clamp(56px, 6.2vw, 112px);
+  }
+
+  .work__frame--aside {
+    width: 48%;
+  }
+}

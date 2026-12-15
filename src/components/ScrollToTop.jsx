@@ -41,6 +41,9 @@ export default function ScrollToTop({ location }) {
       }
       ScrollTrigger.refresh()
       const l = lenisRef.current
+      // Lenis mide el alto de la página con 250 ms de retardo: recién montada la ruta aún
+      // tendría el de la anterior y recortaría el destino (p. ej. /blog → /#proyectos acaba en 0).
+      l?.resize()
       if (l) l.scrollTo(el, { immediate: routeChanged })
       else el.scrollIntoView({ behavior: routeChanged ? 'auto' : 'smooth' })
     }

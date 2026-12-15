@@ -16,6 +16,7 @@ export const projects = [
     demo: "https://legaldev-web.vercel.app/",
     repo: "https://github.com/gustavintavo8/legaldev",
     cover: "/projects/legaldev-cover.svg",
+    shots: ["/projects/legaldev-home.png", "/projects/legaldev-reglas.png"],
   },
   {
     slug: "pachagas",
@@ -34,5 +35,6 @@ export const projects = [
     demo: "https://pachagas-app.vercel.app",
     repo: "https://github.com/gustavintavo8/PachagasApp",
     cover: "/projects/pachagas-banner.png",
+    shots: ["/projects/pachagas-inicio.png", "/projects/pachagas-login.png"],
   },
 ];
