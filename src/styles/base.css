@@ -65,3 +65,19 @@ pre {
     background-color: #000;
   }
 }
+
+.site-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  transition: text-decoration-color 200ms var(--ease-out), text-underline-offset 200ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site-link:hover {
+    text-decoration-color: currentColor;
+    text-underline-offset: 4px;
+  }
+}

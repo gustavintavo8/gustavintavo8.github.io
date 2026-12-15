@@ -1,41 +1,42 @@
-import { useEffect, lazy, Suspense } from 'react'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
-import Layout from './components/Layout'
+import { lazy, Suspense } from 'react'
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import Home from './pages/Home'
-import Lenis from 'lenis'
+import SiteHeader from './components/SiteHeader'
+import PageTransition from './components/PageTransition'
+import SmoothScroll from './motion/SmoothScroll'
+import { TokenProvider } from './lib/TokenProvider'
 
 const BlogIndex = lazy(() => import('./pages/BlogIndex'))
 const BlogPost = lazy(() => import('./pages/BlogPost'))
 
-function App() {
-  useEffect(() => {
-    const lenis = new Lenis()
-    let rafId
-    function raf(time) {
-      lenis.raf(time)
-      rafId = requestAnimationFrame(raf)
-    }
-    rafId = requestAnimationFrame(raf)
-    return () => {
-      cancelAnimationFrame(rafId)
-      lenis.destroy()
-    }
-  }, [])
-
+function Shell() {
+  const { pathname } = useLocation()
   return (
-    <BrowserRouter>
-      <div className="bg-ln-black min-h-screen text-white font-sans selection:bg-ln-neon selection:text-black">
-        <div className="fixed inset-0 bg-[url('/noise.svg')] opacity-5 pointer-events-none z-50" />
-        <Layout>
-          <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center text-gray-500 font-mono text-sm">Cargando...</div>}>
-            <Routes>
+    <>
+      <SiteHeader variant={pathname === '/' ? 'hero' : 'page'} />
+      <PageTransition>
+        {(location) => (
+          <Suspense fallback={<div className="min-h-[60vh]" />}>
+            <Routes location={location}>
               <Route path="/" element={<Home />} />
               <Route path="/blog" element={<BlogIndex />} />
               <Route path="/blog/:slug" element={<BlogPost />} />
             </Routes>
           </Suspense>
-        </Layout>
-      </div>
+        )}
+      </PageTransition>
+    </>
+  )
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <TokenProvider>
+        <SmoothScroll>
+          <Shell />
+        </SmoothScroll>
+      </TokenProvider>
     </BrowserRouter>
   )
 }
