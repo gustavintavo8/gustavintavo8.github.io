@@ -1,4 +1,4 @@
-import AboutSection from '../sections/AboutSection'
+import About from '../sections/About'
 import NowSection from '../sections/NowSection'
 import TrayectoriaSection from '../sections/TrayectoriaSection'
 import StackSection from '../sections/StackSection'
@@ -16,7 +16,7 @@ export default function Home() {
       <TokenSection />
       <Projects />
       <Stats />
-      <AboutSection />
+      <About />
       <NowSection />
       <TrayectoriaSection />
       <StackSection />

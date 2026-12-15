@@ -1,0 +1,75 @@
+/* Sobre mí: texto grande sobre campo piedra; los datos clave, con rotulador ácido plano que se
+   pinta con el scroll. Las barras (una por línea) las coloca JS detrás del texto. */
+
+.about {
+  padding: clamp(120px, 16vh, 200px) var(--m);
+  background: var(--stone);
+  color: var(--ink);
+}
+
+.about__title {
+  margin: 0 0 clamp(48px, 7vh, 88px);
+  font-size: var(--step-head);
+  font-weight: 640;
+  font-variation-settings: 'opsz' 96;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+
+.about__wrap {
+  position: relative;
+  isolation: isolate;
+  max-width: 132ch;
+}
+
+.about__hl {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.about__bar {
+  position: absolute;
+  background: var(--acid);
+  transform-origin: left center;
+}
+
+.about__body {
+  position: relative;
+  z-index: 1;
+  font-size: var(--step-lead);
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+}
+
+.about__body p {
+  margin: 0 0 1.1em;
+  text-wrap: pretty;
+  break-inside: avoid;
+}
+
+.about__body p:last-child {
+  margin-bottom: 0;
+}
+
+.hl {
+  background: none;
+  color: inherit;
+  padding-inline: 0.12em;
+  margin-inline: -0.12em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  text-decoration: none;
+}
+
+a.hl {
+  font-weight: 640;
+}
+
+@media (min-width: 900px) {
+  .about__body {
+    column-count: 2;
+    column-gap: clamp(40px, 5vw, 96px);
+  }
+}
