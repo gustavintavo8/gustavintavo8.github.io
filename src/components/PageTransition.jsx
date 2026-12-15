@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { startTransition, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { gsap } from '../motion/gsap.js'
 import { usePrefersReducedMotion } from '../motion/usePrefersReducedMotion.js'
@@ -7,6 +7,7 @@ import ScrollToTop from './ScrollToTop.jsx'
 const COVER = 0.2
 const UNCOVER = 0.2
 const FADE = 0.075 // dos mitades = 150 ms
+const READY_TIMEOUT = 4000 // ms: si el chunk no llega, se cambia igualmente (Suspense muestra el fallback)
 
 // ready(location) => Promise opcional: el cambio de ruta espera a que el chunk destino esté cargado.
 // children: (location) => node. Se renderiza con la ubicación "mostrada", que solo
@@ -52,13 +53,25 @@ export default function PageTransition({ children, ready }) {
     }
     gsap.killTweensOf(el)
     let cancelled = false
+    let timer
+    const swap = (timedOut) => {
+      clearTimeout(timer)
+      if (cancelled) return
+      // Con el chunk listo, transición (React no enseña fallbacks intermedios). Si venció el
+      // tiempo, cambio urgente: así Suspense muestra su fallback bajo la cortina en vez de esperar.
+      if (timedOut) setDisplayed(latest.current)
+      else startTransition(() => setDisplayed(latest.current))
+    }
     const done = () => {
-      // el cambio de ruta espera al chunk de la ruta destino (la cortina sigue cubriendo)
-      Promise.resolve(ready ? ready(latest.current) : null)
+      // el cambio de ruta espera al chunk de la ruta destino (la cortina sigue cubriendo),
+      // pero nunca más de READY_TIMEOUT: un chunk colgado no debe congelar la navegación.
+      const wait = Promise.resolve(ready ? ready(latest.current) : null)
         .catch(() => {})
-        .then(() => {
-          if (!cancelled) setDisplayed(latest.current)
-        })
+        .then(() => false)
+      const timeout = new Promise((resolve) => {
+        timer = setTimeout(() => resolve(true), READY_TIMEOUT)
+      })
+      Promise.race([wait, timeout]).then(swap)
     }
     if (reduced) {
       if (gsap.getProperty(el, 'scaleY') < 0.001) gsap.set(el, { scaleY: 1, opacity: 0 })
@@ -69,6 +82,7 @@ export default function PageTransition({ children, ready }) {
     }
     return () => {
       cancelled = true
+      clearTimeout(timer)
       gsap.killTweensOf(el)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

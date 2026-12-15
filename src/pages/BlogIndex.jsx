@@ -1,55 +1,74 @@
+import { useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { gsap, useGSAP } from '../motion/gsap.js'
 import { loadPosts } from '../lib/posts'
+import { formatDate } from '../lib/formatDate'
 import SEO from '../components/SEO'
+import '../sections/blog.css'
 
 export default function BlogIndex() {
   const posts = loadPosts()
+  const rootRef = useRef(null)
+
+  useGSAP(
+    () => {
+      const rows = gsap.utils.toArray('.post-row', rootRef.current)
+      if (!rows.length) return undefined
+      const mm = gsap.matchMedia()
+      mm.add(
+        { motion: '(prefers-reduced-motion: no-preference)', reduce: '(prefers-reduced-motion: reduce)' },
+        (ctx) => {
+          const { reduce } = ctx.conditions
+          gsap.from(rows, {
+            opacity: 0,
+            y: reduce ? 0 : 20,
+            duration: reduce ? 0.2 : 0.7,
+            ease: 'out',
+            stagger: reduce ? 0 : 0.06,
+            clearProps: 'opacity,transform',
+          })
+        },
+      )
+      return () => mm.revert()
+    },
+    { scope: rootRef },
+  )
 
   return (
     <>
       <SEO title="Blog" description="Artículos sobre backend, IA y proyectos reales de software." />
-      <section className="mb-16">
-        <h2 className="text-4xl md:text-6xl font-display font-bold uppercase mb-4">
-          Blog
-        </h2>
-        <p className="text-gray-500 font-mono text-sm">
-          Post-mortems, decisiones técnicas y cosas que aprendí construyendo software.
-        </p>
-      </section>
+      <main ref={rootRef} className="blog-page">
+        <header className="blog-page__head">
+          <h1 className="blog-page__title">Blog</h1>
+          <p className="blog-page__intro">
+            Post-mortems, decisiones técnicas y cosas que aprendí construyendo software.
+          </p>
+        </header>
 
-      <div className="space-y-6">
         {posts.length === 0 ? (
-          <p className="text-gray-500 font-mono">Próximamente...</p>
+          <p className="blog-page__empty">Próximamente...</p>
         ) : (
-          posts.map((post, i) => (
-            <motion.article
-              key={post.slug}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.05 }}
-              className="group border border-white/10 rounded-xl p-6 hover:border-ln-neon/40 transition-colors bg-[#0a0a0a]"
-            >
-              <Link to={`/blog/${post.slug}`} className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ln-neon rounded-lg">
-                <div className="flex flex-wrap items-center gap-3 mb-3">
-                  <span className="text-xs font-mono text-gray-500">{post.date}</span>
-                  <span className="text-xs font-mono text-gray-600">·</span>
-                  <span className="text-xs font-mono text-gray-500">{post.readingTime} min</span>
-                  {post.tags.slice(0, 3).map((tag) => (
-                    <span key={tag} className="text-xs px-2 py-0.5 rounded bg-white/5 border border-white/10 text-gray-400">
-                      {tag}
-                    </span>
+          <ul className="post-list">
+            {posts.map((post) => (
+              <li key={post.slug} className="post-row post-row--entry">
+                <h2 className="post-row__name">
+                  <Link to={`/blog/${post.slug}`} className="post-row__link">
+                    {post.title}
+                  </Link>
+                </h2>
+                <p className="post-row__summary">{post.summary}</p>
+                <p className="post-row__meta">
+                  <span>{formatDate(post.date)}</span>
+                  <span>{post.readingTime} min de lectura</span>
+                  {post.tags.map((tag) => (
+                    <span key={tag}>{tag}</span>
                   ))}
-                </div>
-                <h3 className="text-xl font-bold text-white mb-2 group-hover:text-ln-neon transition-colors">
-                  {post.title}
-                </h3>
-                <p className="text-gray-400 text-sm leading-relaxed">{post.summary}</p>
-              </Link>
-            </motion.article>
-          ))
+                </p>
+              </li>
+            ))}
+          </ul>
         )}
-      </div>
+      </main>
     </>
   )
 }

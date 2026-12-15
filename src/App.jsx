@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import Home from './pages/Home'
 import SiteHeader from './components/SiteHeader'
 import PageTransition from './components/PageTransition'
+import RouteErrorBoundary from './components/RouteErrorBoundary'
 import SmoothScroll from './motion/SmoothScroll'
 import { TokenProvider } from './lib/TokenProvider'
 
@@ -37,13 +38,15 @@ function App() {
             {(location) => (
               <>
                 <SiteHeader variant={location.pathname === '/' ? 'hero' : 'page'} />
-                <Suspense fallback={<div className="min-h-[60vh]" />}>
-                  <Routes location={location}>
-                    <Route path="/" element={<Home />} />
-                    <Route path="/blog" element={<BlogIndex />} />
-                    <Route path="/blog/:slug" element={<BlogPost />} />
-                  </Routes>
-                </Suspense>
+                <RouteErrorBoundary resetKey={location.pathname}>
+                  <Suspense fallback={<div className="min-h-[60vh]" />}>
+                    <Routes location={location}>
+                      <Route path="/" element={<Home />} />
+                      <Route path="/blog" element={<BlogIndex />} />
+                      <Route path="/blog/:slug" element={<BlogPost />} />
+                    </Routes>
+                  </Suspense>
+                </RouteErrorBoundary>
               </>
             )}
           </PageTransition>

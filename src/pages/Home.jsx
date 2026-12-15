@@ -6,6 +6,7 @@ import TokenSection from '../sections/TokenSection'
 import Projects from '../sections/Projects'
 import Stats from '../sections/Stats'
 import Journey from '../sections/Journey'
+import BlogTeaser from '../sections/BlogTeaser'
 
 export default function Home() {
   return (
@@ -18,6 +19,7 @@ export default function Home() {
       <About />
       <Stack />
       <Journey />
+      <BlogTeaser />
     </>
   )
 }

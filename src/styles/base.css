@@ -104,3 +104,22 @@ pre {
     text-underline-offset: 4px;
   }
 }
+
+.route-error {
+  display: grid;
+  justify-items: start;
+  gap: 28px;
+  min-height: 70vh;
+  align-content: center;
+  padding: 160px var(--m) 80px;
+}
+
+.route-error__title {
+  margin: 0;
+  max-width: 18ch;
+  font-size: var(--step-head);
+  font-weight: 640;
+  font-variation-settings: 'opsz' 96;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
