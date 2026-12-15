@@ -58,13 +58,20 @@ export default function About() {
 
       build()
       let raf = 0
+      let lastW = wrap.getBoundingClientRect().width
       const rebuild = () => {
         cancelAnimationFrame(raf)
         raf = requestAnimationFrame(build)
       }
-      const ro = new ResizeObserver(rebuild)
+      // Solo cambios reales de ancho (el primer aviso del observador no cuenta).
+      const ro = new ResizeObserver(() => {
+        const w = wrap.getBoundingClientRect().width
+        if (Math.abs(w - lastW) < 0.5) return
+        lastW = w
+        rebuild()
+      })
       ro.observe(wrap)
-      document.fonts?.ready?.then(rebuild, () => {})
+      if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(rebuild, () => {})
 
       return () => {
         dead = true

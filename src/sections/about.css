@@ -19,7 +19,6 @@
 .about__wrap {
   position: relative;
   isolation: isolate;
-  max-width: 132ch;
 }
 
 .about__hl {
@@ -41,6 +40,7 @@
   font-size: var(--step-lead);
   line-height: 1.4;
   letter-spacing: -0.005em;
+  max-width: 68ch; /* ch a --step-lead: una columna ≤ ~70 caracteres */
 }
 
 .about__body p {
@@ -65,10 +65,19 @@
 
 a.hl {
   font-weight: 640;
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.18em;
+}
+
+a.hl:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
 }
 
 @media (min-width: 900px) {
   .about__body {
+    max-width: 136ch; /* dos columnas de ~66ch */
     column-count: 2;
     column-gap: clamp(40px, 5vw, 96px);
   }
