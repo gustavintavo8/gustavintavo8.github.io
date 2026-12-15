@@ -18,7 +18,12 @@ export function TokenProvider({ children }) {
   // (cubre el doble efecto de StrictMode).
   const reissue = useCallback(async () => {
     const id = ++seq.current
-    const next = await issueToken()
+    let next
+    try {
+      next = await issueToken()
+    } catch {
+      return // sin token: se queda como estaba (null al inicio)
+    }
     if (alive.current && id === seq.current) setToken(next)
   }, [])
 

@@ -9,7 +9,7 @@ export default function SiteHeader({ variant = 'page' }) {
       className="absolute inset-x-0 top-0 z-40 flex items-center justify-between text-ink"
       style={{ paddingInline: 'var(--m)', paddingBlock: '20px' }}
     >
-      <Link to="/" className="site-link text-lg font-semibold" aria-label="Gustavo Sobrado, inicio">
+      <Link to="/" className="site-link text-lg font-semibold" aria-label="GS, Gustavo Sobrado, inicio">
         GS
       </Link>
       <nav aria-label="Principal" className="flex items-center gap-5 md:gap-8">

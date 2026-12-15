@@ -27,13 +27,19 @@ export default function ScrollToTop({ location }) {
     }
 
     const toHash = () => {
-      const id = decodeURIComponent(hash.slice(1))
+      let id = hash.slice(1)
+      try {
+        id = decodeURIComponent(id)
+      } catch {
+        // hash mal codificado: usar el crudo
+      }
       const el = document.getElementById(id)
       if (!el) {
         // la ruta puede estar aún montando (lazy): reintentar unos frames
         if (tries++ < 40) raf = requestAnimationFrame(toHash)
         return
       }
+      ScrollTrigger.refresh()
       const l = lenisRef.current
       if (l) l.scrollTo(el, { immediate: routeChanged })
       else el.scrollIntoView({ behavior: routeChanged ? 'auto' : 'smooth' })

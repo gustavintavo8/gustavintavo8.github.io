@@ -8,9 +8,10 @@ const COVER = 0.2
 const UNCOVER = 0.2
 const FADE = 0.075 // dos mitades = 150 ms
 
+// ready(location) => Promise opcional: el cambio de ruta espera a que el chunk destino esté cargado.
 // children: (location) => node. Se renderiza con la ubicación "mostrada", que solo
 // cambia cuando la cortina ya cubre la pantalla.
-export default function PageTransition({ children }) {
+export default function PageTransition({ children, ready }) {
   const location = useLocation()
   const reduced = usePrefersReducedMotion()
   const curtain = useRef(null)
@@ -36,7 +37,9 @@ export default function PageTransition({ children }) {
         onComplete: () => gsap.set(el, { scaleY: 0, opacity: 1 }),
       })
     } else {
-      gsap.to(el, { scaleY: 0, transformOrigin: '50% 0%', duration: UNCOVER, ease: 'inOut' })
+      // Solo cambiar el origen cuando está totalmente cubierto (así no hay salto al interrumpir).
+      if (gsap.getProperty(el, 'scaleY') >= 0.999) gsap.set(el, { transformOrigin: '50% 0%' })
+      gsap.to(el, { scaleY: 0, duration: UNCOVER, ease: 'inOut' })
     }
   }
 
@@ -48,20 +51,26 @@ export default function PageTransition({ children }) {
       return undefined
     }
     gsap.killTweensOf(el)
-    const done = () => setDisplayed(latest.current)
+    let cancelled = false
+    const done = () => {
+      // el cambio de ruta espera al chunk de la ruta destino (la cortina sigue cubriendo)
+      Promise.resolve(ready ? ready(latest.current) : null)
+        .catch(() => {})
+        .then(() => {
+          if (!cancelled) setDisplayed(latest.current)
+        })
+    }
     if (reduced) {
-      gsap.set(el, { scaleY: 1, opacity: 0 })
+      if (gsap.getProperty(el, 'scaleY') < 0.001) gsap.set(el, { scaleY: 1, opacity: 0 })
       gsap.to(el, { opacity: 1, duration: FADE, ease: 'inOut', onComplete: done })
     } else {
-      gsap.to(el, {
-        scaleY: 1,
-        transformOrigin: '50% 100%',
-        duration: COVER,
-        ease: 'inOut',
-        onComplete: done,
-      })
+      if (gsap.getProperty(el, 'scaleY') < 0.001) gsap.set(el, { transformOrigin: '50% 100%' })
+      gsap.to(el, { scaleY: 1, duration: COVER, ease: 'inOut', onComplete: done })
     }
-    return () => gsap.killTweensOf(el)
+    return () => {
+      cancelled = true
+      gsap.killTweensOf(el)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname])
 
