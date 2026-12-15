@@ -60,9 +60,23 @@ pre {
   transform: scale(0.97);
 }
 
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.btn--soft {
+  background-color: var(--stone-2);
+  color: var(--ink);
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .btn:hover {
+  .btn:not(:disabled):hover {
     background-color: #000;
+  }
+
+  .btn--soft:not(:disabled):hover {
+    background-color: #d2cdc5;
   }
 }
 

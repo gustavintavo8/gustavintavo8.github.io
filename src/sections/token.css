@@ -1,0 +1,109 @@
+/* «Tu token, descifrado»: el mismo token de la portada, claim a claim, sobre el campo piedra. */
+
+.decoded {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+  padding: clamp(96px, 16vh, 200px) var(--m);
+}
+
+.decoded__text {
+  grid-column: 1 / span 6;
+  min-width: 0;
+}
+
+.decoded__title {
+  max-width: 12ch;
+  margin: 0;
+  font-size: clamp(2.25rem, 1.3rem + 3.2vw, 4.25rem);
+  font-weight: 640;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+
+.decoded__lede {
+  max-width: 46ch;
+  margin: 28px 0 0;
+  text-wrap: pretty;
+}
+
+.decoded__jwt {
+  max-width: 64ch;
+  margin: 40px 0 0;
+  padding: 22px 24px;
+  background: var(--stone-2);
+  font-size: 14px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.decoded__seg--h {
+  color: var(--ink-soft);
+}
+
+.decoded__seg--p {
+  color: var(--ink);
+}
+
+/* Rotulador: relleno plano que se pinta de izquierda a derecha (GSAP anima --sweep).
+   Sin JS, o con movimiento reducido, queda pintado entero. */
+.decoded__seg--s {
+  --sweep: 100;
+  background: linear-gradient(var(--acid), var(--acid)) no-repeat 0 0 / calc(var(--sweep) * 1%) 100%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  color: var(--ink);
+}
+
+.decoded__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.decoded__claims {
+  grid-column: 8 / span 5;
+  align-self: center;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 28px;
+  row-gap: 18px;
+  align-items: baseline;
+  margin: 0;
+  min-width: 0;
+}
+
+.decoded__claims dt code {
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.decoded__claims dd {
+  margin: 0;
+  font-size: clamp(20px, 0.9vw + 12px, 26px);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.decoded__photo {
+  display: block;
+  width: clamp(120px, 12vw, 168px);
+  margin: 6px 0;
+  aspect-ratio: 896 / 1195;
+  object-fit: cover;
+  background: var(--stone-2);
+}
+
+@media (max-width: 900px) {
+  .decoded__text,
+  .decoded__claims {
+    grid-column: 1 / -1;
+  }
+
+  .decoded__claims {
+    margin-top: 64px;
+  }
+}
