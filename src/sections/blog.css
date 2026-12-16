@@ -28,8 +28,9 @@
   list-style: none;
 }
 
-.blog-teaser__list {
-  min-height: 210px; /* reserva el hueco mientras llegan los artículos */
+/* Reserva el hueco solo mientras llegan los artículos (si no hay o fallan, no queda un hueco). */
+.blog-teaser__list--loading {
+  min-height: 210px;
 }
 
 .post-row {
@@ -85,8 +86,11 @@
   text-decoration: none;
 }
 
-.post-row__link:focus-visible {
-  outline: none;
+/* El foco se marca en la fila entera (con :has); sin :has, el enlace conserva su anillo. */
+@supports selector(:has(*)) {
+  .post-row__link:focus-visible {
+    outline: none;
+  }
 }
 
 /* Enlace extendido: cubre la fila entera. */
@@ -191,9 +195,13 @@
   line-height: 1.4;
 }
 
+/* Sin barrido con movimiento reducido. Los selectores igualan la especificidad de los de
+   hover y foco, que si no ganarían con sus 250 ms. */
 @media (prefers-reduced-motion: reduce) {
   .post-row,
-  .post-row::before {
+  .post-row::before,
+  .post-row:hover::before,
+  .post-row:has(:focus-visible)::before {
     transition-duration: 0.01ms;
   }
 }

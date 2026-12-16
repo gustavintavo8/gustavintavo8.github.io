@@ -69,7 +69,7 @@ export default function BlogTeaser() {
         Blog
       </h2>
 
-      <ul className="post-list blog-teaser__list">
+      <ul className={`post-list blog-teaser__list${posts === null ? ' blog-teaser__list--loading' : ''}`}>
         {(posts ?? []).map((post) => (
           <li key={post.slug} className="post-row post-row--teaser">
             <Link to={`/blog/${post.slug}`} className="post-row__link">

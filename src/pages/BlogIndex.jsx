@@ -6,6 +6,11 @@ import { formatDate } from '../lib/formatDate'
 import SEO from '../components/SEO'
 import '../sections/blog.css'
 
+// La ruta se monta bajo la cortina, que tarda esto en levantarse (PageTransition: UNCOVER
+// y FADE). Las filas esperan a que se vean; en una carga directa no hay cortina y la espera
+// apenas se nota.
+const CURTAIN = { motion: 0.2, reduce: 0.075 }
+
 export default function BlogIndex() {
   const posts = loadPosts()
   const rootRef = useRef(null)
@@ -23,6 +28,7 @@ export default function BlogIndex() {
             opacity: 0,
             y: reduce ? 0 : 20,
             duration: reduce ? 0.2 : 0.7,
+            delay: reduce ? CURTAIN.reduce : CURTAIN.motion,
             ease: 'out',
             stagger: reduce ? 0 : 0.06,
             clearProps: 'opacity,transform',

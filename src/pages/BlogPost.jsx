@@ -6,6 +6,16 @@ import { formatDate } from '../lib/formatDate'
 import SEO from '../components/SEO'
 import './article.css'
 
+// Las tablas anchas desplazan dentro de un envoltorio propio, sin dejar de ser tablas.
+const markdownComponents = {
+  // eslint-disable-next-line no-unused-vars
+  table: ({ node, ...props }) => (
+    <div className="article__table">
+      <table {...props} />
+    </div>
+  ),
+}
+
 export default function BlogPost() {
   const { slug } = useParams()
   const post = getPostBySlug(slug)
@@ -34,7 +44,9 @@ export default function BlogPost() {
         </header>
 
         <div className="article__body">
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>{post.content}</ReactMarkdown>
+          <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
+            {post.content}
+          </ReactMarkdown>
         </div>
       </main>
     </>
