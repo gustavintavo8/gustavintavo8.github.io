@@ -75,9 +75,11 @@
   display: block;
 }
 
+/* Ancho fijo por letra (lo pone Hero.jsx). Con flex, una letra que engorda con el peso por
+   proximidad crece por los dos lados; con text-align se saldría solo por la derecha. */
 .hero__ch {
-  display: inline-block;
-  text-align: center;
+  display: inline-flex;
+  justify-content: center;
 }
 
 /* Token sobre el nombre: su borde inferior queda a `gap` del borde superior del

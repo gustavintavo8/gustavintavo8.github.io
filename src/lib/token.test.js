@@ -1,7 +1,7 @@
 import { Buffer } from 'node:buffer';
 import { createHmac } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { base64url, decodePayload, issueToken } from './token.js';
+import { base64url, decodePayload, issueToken, tokenLengths } from './token.js';
 
 describe('token', () => {
   it('firma HS256 verificable', async () => {
@@ -38,6 +38,15 @@ describe('token', () => {
     expect(t.claims.iat).toBe(1800000000);
     expect(t.claims.exp).toBe(1800003600);
     expect(decodePayload(t.raw)).toEqual(t.claims);
+  });
+
+  it('tokenLengths coincide con el token emitido', async () => {
+    const t = await issueToken({});
+    expect(tokenLengths()).toEqual({
+      header: t.header.length,
+      payload: t.payload.length,
+      signature: t.signature.length,
+    });
   });
 
   it('sin subtle', async () => {

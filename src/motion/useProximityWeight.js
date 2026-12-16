@@ -39,6 +39,10 @@ const getFineServer = () => false
  * y solo mientras alguna letra está en pantalla. Escribe `font-weight` (eje wght)
  * directamente en cada letra, fuera de React; al desactivarse lo devuelve a CSS.
  * Las letras deben tener ancho fijo para que el cambio de peso no mueva la línea.
+ *
+ * El centro de cada letra se mide una vez, relativo a su padre, y se vuelve a medir
+ * solo si el padre cambia de tamaño. El padre sí puede moverse (transform, scroll):
+ * en cada fotograma se leen solo los rectángulos de los padres.
  */
 export function useProximityWeight(
   lettersRef,
@@ -57,6 +61,9 @@ export function useProximityWeight(
 
     const cur = groups.map(() => base)
     const written = groups.map(() => '')
+    const anchors = groups.map((g) => g[0].parentElement ?? g[0])
+    const uniqueAnchors = [...new Set(anchors)]
+    let offsets = null // [dx, dy] del centro de cada letra respecto a la esquina de su padre
     let mx = FAR
     let my = FAR
     let raf = 0
@@ -76,13 +83,19 @@ export function useProximityWeight(
       last = now
       const k = lerpFactor(dt)
       // Primero todas las lecturas, luego todas las escrituras (sin layout forzado por letra).
-      const centres = groups.map((g) => {
-        const r = g[0].getBoundingClientRect()
-        return [r.left + r.width / 2, r.top + r.height / 2]
-      })
+      const rects = new Map(uniqueAnchors.map((a) => [a, a.getBoundingClientRect()]))
+      if (!offsets) {
+        offsets = groups.map((g, i) => {
+          const r = g[0].getBoundingClientRect()
+          const a = rects.get(anchors[i])
+          return [r.left + r.width / 2 - a.left, r.top + r.height / 2 - a.top]
+        })
+      }
       let moving = false
       for (let i = 0; i < groups.length; i++) {
-        const [cx, cy] = centres[i]
+        const a = rects.get(anchors[i])
+        const cx = a.left + offsets[i][0]
+        const cy = a.top + offsets[i][1]
         const target = weightAt(Math.hypot(cx - mx, cy - my), { base, max, radius })
         let c = cur[i] + (target - cur[i]) * k
         if (Math.abs(target - c) < SETTLE) c = target
@@ -108,6 +121,16 @@ export function useProximityWeight(
       my = FAR
       schedule()
     }
+    // El ratón sale de la ventana (mouseout sin destino) o la ventana pierde el foco.
+    const onOut = (e) => {
+      if (!e.relatedTarget) onLeave()
+    }
+    // Cambio de tamaño de un padre (la fuente, el ancho en vw): se vuelven a medir los centros.
+    const ro = new ResizeObserver(() => {
+      offsets = null
+      schedule()
+    })
+    uniqueAnchors.forEach((a) => ro.observe(a))
 
     const io = new IntersectionObserver((entries) => {
       for (const entry of entries) {
@@ -123,17 +146,19 @@ export function useProximityWeight(
     })
     groups.forEach((g) => io.observe(g[0]))
 
-    const root = document.documentElement
     window.addEventListener('pointermove', onMove, { passive: true })
     window.addEventListener('scroll', schedule, { passive: true })
-    root.addEventListener('pointerleave', onLeave)
+    document.addEventListener('mouseout', onOut)
+    window.addEventListener('blur', onLeave)
 
     return () => {
       io.disconnect()
+      ro.disconnect()
       cancelAnimationFrame(raf)
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('scroll', schedule)
-      root.removeEventListener('pointerleave', onLeave)
+      document.removeEventListener('mouseout', onOut)
+      window.removeEventListener('blur', onLeave)
       groups.forEach((g) => g.forEach((el) => (el.style.fontWeight = '')))
     }
   }, [active, base, max, radius, lettersRef])

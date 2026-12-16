@@ -5,7 +5,7 @@ import { B64URL_CHARS, scrambleTo } from '../motion/scramble.js'
 import { usePrefersReducedMotion } from '../motion/usePrefersReducedMotion.js'
 import { useProximityWeight } from '../motion/useProximityWeight.js'
 import { useToken } from '../lib/TokenProvider.jsx'
-import { identityClaims } from '../data/identity.js'
+import { tokenLengths } from '../lib/token.js'
 import './hero.css'
 
 const LINES = ['GUSTAVO', 'SOBRADO']
@@ -29,14 +29,8 @@ let introPlayed = false
 const randomChar = () => B64URL_CHARS[Math.floor(Math.random() * B64URL_CHARS.length)]
 
 // Longitud del token real (cabecera.payload.firma) para el marcador mientras se emite.
-const encoder = new TextEncoder()
-const b64Length = (s) => Math.ceil((encoder.encode(s).length * 4) / 3)
-const SAMPLE_IAT = 1_800_000_000
-const TOKEN_LENGTH =
-  b64Length(JSON.stringify({ alg: 'HS256', typ: 'JWT' })) +
-  b64Length(JSON.stringify({ ...identityClaims, iat: SAMPLE_IAT, exp: SAMPLE_IAT + 3600 })) +
-  43 +
-  2
+const LENGTHS = tokenLengths()
+const TOKEN_LENGTH = LENGTHS.header + LENGTHS.payload + LENGTHS.signature + 2
 const placeholder = () => Array.from({ length: TOKEN_LENGTH }, randomChar).join('')
 
 // Ancho del viewport de layout (como la unidad vw), sin contar un desbordamiento horizontal.
@@ -273,6 +267,14 @@ export default function Hero() {
           { autoAlpha: 0, y: 14, duration: 0.6, stagger: 0.08, clearProps: 'opacity,visibility,transform' },
           AT.chrome,
         )
+
+      // Marcador del token ya desde el primer fotograma, sin esperar a la fuente. No marca la
+      // línea como viva: el descifrado sigue esperando a que arranque la entrada.
+      const line = tokenLine.current
+      if (line.shown === null && codeRef.current) {
+        codeRef.current.textContent = placeholder()
+        line.shown = ''
+      }
 
       // Arranca con la fuente cargada (medidas reales); si tarda, no se espera más de FONT_WAIT.
       Promise.race([fontLoaded(), wait(FONT_WAIT).then(() => false)])

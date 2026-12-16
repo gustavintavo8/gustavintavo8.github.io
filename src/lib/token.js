@@ -48,6 +48,17 @@ export async function issueToken(options = {}) {
   return { header, payload, signature, raw: `${header}.${payload}.${signature}`, claims: fullClaims, signed };
 }
 
+// Longitud de cada parte del token que emitiría issueToken con estas claims (iat y exp de
+// 10 cifras, como hasta 2286): sirve para pintar marcadores del mismo largo antes de tenerlo.
+export function tokenLengths(claims = identityClaims) {
+  const sample = 1_800_000_000;
+  return {
+    header: encodeJson({ alg: 'HS256', typ: 'JWT' }).length,
+    payload: encodeJson({ ...claims, iat: sample, exp: sample + 3600 }).length,
+    signature: 43,
+  };
+}
+
 export function decodePayload(raw) {
   const part = raw.split('.')[1] ?? '';
   const b64 = part.replace(/-/g, '+').replace(/_/g, '/');
