@@ -139,6 +139,20 @@
   padding: clamp(40px, 6vh, 64px) var(--m) 0;
 }
 
+/* Enlace suelto tras la lista: subrayado ya en reposo, como «Ver código» y «Descifra tu token»
+   (en táctil no hay hover que lo descubra y se leía como texto). */
+.blog-teaser__all .site-link {
+  font-weight: 560;
+  text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent);
+  text-decoration-thickness: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .blog-teaser__all .site-link:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
 /* /blog */
 .blog-page {
   min-height: 80vh;

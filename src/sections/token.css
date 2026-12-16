@@ -15,7 +15,7 @@
 .decoded__title {
   max-width: 12ch;
   margin: 0;
-  font-size: clamp(2.25rem, 1.3rem + 3.2vw, 4.25rem);
+  font-size: var(--step-head); /* el mismo tamaño que los demás títulos de sección */
   font-weight: 640;
   line-height: 0.95;
   letter-spacing: -0.035em;

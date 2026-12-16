@@ -18,7 +18,7 @@ const SEGMENTS = ['header', 'payload', 'signature']
 const PLACEHOLDER_LEN = tokenLengths()
 const CHARS = B64URL_CHARS
 
-const pad = (n) => String(n).padStart(2, '0')
+const pad = (n) => String(n).padStart(2, '0') // taste-skill-ignore: minutos y segundos de la cuenta atrás
 const fmtTime = (s) =>
   new Date(s * 1000).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
 

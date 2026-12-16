@@ -21,6 +21,14 @@
   }
 }
 
+/* Tableta en vertical: con 13,4vw el nombre ocupa la mitad del ancho y la pantalla, alta, queda
+   casi vacía. Se usa la proporción del móvil (sin cambiar la línea de agua ni nada del JS). */
+@media (min-width: 641px) and (max-width: 1199px) and (orientation: portrait) {
+  .hero {
+    --name: clamp(64px, min(17.6vw, (var(--hero-h) * 0.5 - 124px) / 1.55), 228px);
+  }
+}
+
 /* La misma consulta que MOBILE en Hero.jsx. */
 @media (max-width: 640px) {
   .hero {
@@ -151,7 +159,7 @@
 .hero__lede {
   max-width: 44ch;
   margin: 0;
-  font-size: clamp(17px, 0.55vw + 13px, 22px);
+  font-size: clamp(18px, 0.55vw + 13px, 22px);
   line-height: 1.35;
   text-wrap: pretty;
 }
