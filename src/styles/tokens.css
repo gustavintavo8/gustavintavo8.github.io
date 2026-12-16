@@ -4,6 +4,7 @@
   --ink: #1a1918;
   --ink-soft: #57534e;
   --acid: #d4f217;
+  --ink-deep: color-mix(in srgb, var(--ink), black 45%);
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);

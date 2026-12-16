@@ -1,77 +1,60 @@
-# 🚀 Gustavo Sobrado | Engineering Portfolio
+# Portfolio de Gustavo Sobrado Aller
 
-> **Ingeniería Informática en Tecnologías de la Información** - Universidad de Oviedo (EPI Gijón).
-> Portfolio personal desarrollado con React, TailwindCSS y Motion UI.
+Portfolio personal de Gustavo Sobrado Aller, desarrollador backend .NET especializado en identidad digital (OAuth 2.0 / OpenID Connect) y Azure. Publicado en https://gustavintavo8.github.io
 
-## ⚡ Sobre el Proyecto
+## Concepto
 
-Este repositorio contiene el código fuente de mi portfolio personal. Diseñado no solo para mostrar mis proyectos, sino para demostrar mis capacidades en **Ingeniería de Software Frontend**, arquitectura de componentes y consumo de APIs.
+Al entrar, la web emite al visitante un JWT real: HS256, firmado en el navegador con WebCrypto y la clave pública «hablamos» (`src/lib/token.js`). Si el navegador no ofrece WebCrypto, la firma se sustituye por una aleatoria y el token se marca como no firmado. Es la misma idea que un inicio de sesión OpenID Connect, que emite un token a cada usuario.
 
-El objetivo era crear una **Single Page Application (SPA)** inmersiva, con una estética "High-Tech" inspirada en el diseño editorial moderno y el estilo visual de *Lando Norris*, alejándose de las plantillas genéricas.
+- **Portada («línea de agua»):** el token se descifra y forma el nombre; una línea de agua divide la portada entre un campo claro y otro oscuro. Con ratón, el peso de las letras responde a la proximidad del cursor.
+- **«Tu token, descifrado»:** el token completo, con la firma resaltada, y la lista de claims (`name`, `role`, `org`, `loc`, `picture`, `aud`, `iat`, `exp`) que se descifran al entrar en pantalla. Se puede copiar, emitir otro y verificar su firma en jwt.io con la clave «hablamos».
 
-### 🌐 Live Demo
-👉 **[gustavintavo8.github.io](https://gustavintavo8.github.io)**
+El resto de la página cuenta el trabajo, los proyectos (LegalDev y PachagasApp), las cifras, la trayectoria, el stack, el blog y el contacto. Respeta `prefers-reduced-motion`.
 
----
+## Stack
 
-## 🛠️ Tech Stack
+- Vite 7, React 19 y React Router 7, en JavaScript.
+- Tailwind CSS 3 para utilidades; los tokens de diseño son variables CSS (`src/styles/tokens.css`).
+- GSAP con ScrollTrigger, SplitText y CustomEase, a través de `@gsap/react`.
+- Lenis para el scroll suave.
+- Componentes de React Bits (ScrollVelocity y Magnet) adaptados a GSAP.
+- Bricolage Grotesque variable y JetBrains Mono, autoalojadas con Fontsource.
+- react-markdown (con remark-gfm) para el blog y react-helmet-async para las etiquetas SEO.
+- Vitest para las pruebas.
 
-El proyecto ha sido construido utilizando un stack moderno y optimizado para rendimiento:
+## Scripts
 
-* **Core:** ![React](https://img.shields.io/badge/React-20232A?style=flat&logo=react&logoColor=61DAFB) ![Vite](https://img.shields.io/badge/Vite-B73BFE?style=flat&logo=vite&logoColor=FFD62E)
-* **Estilos:** ![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=flat&logo=tailwind-css&logoColor=white)
-* **Animaciones:** `Framer Motion` (Transiciones complejas y física).
-* **Scroll:** `@studio-freight/lenis` (Inercia y suavizado).
-* **Datos:** Integración en tiempo real con **GitHub REST API**.
-* **Despliegue:** GitHub Pages (CI/CD con GitHub Actions).
+```
+npm run dev       # servidor de desarrollo
+npm test          # pruebas (Vitest)
+npm run lint      # ESLint
+npm run build     # build de producción en dist/
+npm run preview   # sirve el build en local
+```
 
----
+## Despliegue
 
-## ✨ Características Principales
+Un workflow de GitHub Actions (`.github/workflows/deploy.yml`) instala las dependencias con `npm ci`, construye el proyecto y publica `dist/` en GitHub Pages en cada push a `main`.
 
-* **⚡ GitHub API Fetching:** Los proyectos mostrados no son estáticos; se obtienen dinámicamente de mi perfil de GitHub. Si actualizo un repo, se actualiza la web.
-* **🌊 Smooth Scroll:** Implementación de Lenis para una experiencia de navegación fluida y con "peso".
-* **🎨 Diseño Bento Grid:** Layout asimétrico y responsive para la sección de proyectos.
-* **🖱️ Cursor Magnético:** Cursor personalizado con físicas de muelle (Spring physics).
-* **📱 Diseño Responsive:** Adaptado perfectamente desde móviles hasta pantallas 4K.
-* **🎭 Motion UI:** Pantallas de carga, transiciones de entrada y micro-interacciones.
+## Enlaces directos en una SPA
 
----
+GitHub Pages no sabe de rutas de React, así que `/blog/mi-post` devolvería un 404. `public/404.html` redirige a la raíz con la ruta codificada en la query, y un pequeño script al principio de `index.html` la decodifica y restaura la URL con `history.replaceState`. Las dos piezas van juntas: si se toca una, hay que revisar la otra.
 
-## 🔧 Instalación y Despliegue Local
+## Blog
 
-Si quieres clonar y ejecutar este proyecto en tu máquina local:
+Los posts son archivos Markdown en `src/content/posts/*.md`, con front matter en YAML. Añadir un archivo nuevo basta para que aparezca en `/blog` y en la home.
 
-1.  **Clonar el repositorio:**
-    ```bash
-    git clone [https://github.com/gustavintavo8/gustavintavo8.github.io.git](https://github.com/gustavintavo8/gustavintavo8.github.io.git)
-    cd gustavintavo8.github.io
-    ```
+## Estructura
 
-2.  **Instalar dependencias:**
-    ```bash
-    npm install
-    ```
-
-3.  **Ejecutar servidor de desarrollo:**
-    ```bash
-    npm run dev
-    ```
-
-4.  **Construir para producción:**
-    ```bash
-    npm run build
-    ```
-
----
-
-## 📂 Estructura del Proyecto
-
-```text
+```
 src/
-├── components/      # Componentes reutilizables (Cursor, Tarjetas...)
-├── App.jsx          # Lógica principal y orquestación
-├── index.css        # Estilos globales y configuración de Tailwind
-└── main.jsx         # Punto de entrada de React
-public/
-└── tufoto.jpg       # Assets estáticos
+  sections/    secciones de la home (portada, token, proyectos, cifras, ...) y su CSS
+  components/  cabecera, pie, SEO, transición de página y componentes de React Bits
+  motion/      configuración de GSAP, scroll suave y hooks de animación
+  lib/         emisión y decodificación del token, carga de posts
+  data/        contenido: identidad, proyectos, stack, cifras y trayectoria
+  pages/       Home, índice del blog y artículo
+  styles/      tokens y estilos base
+  content/     posts en Markdown
+public/        og.png, favicon, CV, capturas de proyectos y 404.html
+```
