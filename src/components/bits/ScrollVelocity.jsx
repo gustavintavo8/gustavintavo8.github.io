@@ -13,6 +13,7 @@ const FACTOR_PER_PX_S = 1 / 200 // 1000 px/s de scroll => +5x la velocidad base 
 const MAX_FACTOR = 8
 const EASE_BACK = 0.22 // s: constante de tiempo con la que la velocidad extra vuelve a la base
 const FLIP_THRESHOLD = 20 // px/s: por debajo, el scroll no cambia el sentido
+const MAX_DT = 200 // ms: tope por fotograma (a pocos fps la cinta no se frena; tras una pausa no salta)
 
 /**
  * @param {object} props
@@ -56,7 +57,7 @@ export default function ScrollVelocity({ texts = [], velocity = 60, gap = 48, cl
     let lastY = window.scrollY
 
     const tick = (_time, deltaMs) => {
-      const dt = Math.min(deltaMs, 64) / 1000
+      const dt = Math.min(deltaMs, MAX_DT) / 1000
       if (dt <= 0) return
       const y = window.scrollY // Lenis escribe aquí, así que vale con y sin Lenis
       const instant = (y - lastY) / dt
@@ -77,7 +78,9 @@ export default function ScrollVelocity({ texts = [], velocity = 60, gap = 48, cl
     const sync = () => {
       const should = onScreen && !document.hidden
       if (should && !running) {
+        // Al reanudar, la velocidad de scroll de antes de la pausa ya no vale.
         lastY = window.scrollY
+        smooth = 0
         gsap.ticker.add(tick)
       } else if (!should && running) {
         gsap.ticker.remove(tick)

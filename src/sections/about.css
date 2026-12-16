@@ -40,7 +40,9 @@
   font-size: var(--step-lead);
   line-height: 1.4;
   letter-spacing: -0.005em;
-  max-width: 68ch; /* ch a --step-lead: una columna ≤ ~70 caracteres */
+  /* `ch` es el ancho del «0», más ancho que la letra media de Bricolage: 48ch dan unos 62-67
+     caracteres por línea (medido a 880, 1024 y 1199px). */
+  max-width: 48ch;
 }
 
 .about__body p {
@@ -75,10 +77,14 @@ a.hl:focus-visible {
   outline-offset: 3px;
 }
 
-@media (min-width: 900px) {
+/* Dos columnas solo con sitio para líneas de lectura: desde 1200px salen 45-53 caracteres por
+   columna (1200-1440) y como mucho los mismos ~66 de una columna (tope: dos de 48ch y el hueco).
+   Por debajo de 1200px, dos columnas se quedarían en 33-44 caracteres. */
+@media (min-width: 1200px) {
   .about__body {
-    max-width: 136ch; /* dos columnas de ~66ch */
+    --about-gap: clamp(40px, 5vw, 96px);
+    max-width: calc(96ch + var(--about-gap));
     column-count: 2;
-    column-gap: clamp(40px, 5vw, 96px);
+    column-gap: var(--about-gap);
   }
 }

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { gsap, ScrollTrigger, useGSAP } from '../motion/gsap.js'
-import { B64URL_CHARS, scrambleTo } from '../motion/scramble.js'
+import { B64URL_CHARS, scrambleFrame, scrambleTo } from '../motion/scramble.js'
 import { usePrefersReducedMotion } from '../motion/usePrefersReducedMotion.js'
 import { useToken } from '../lib/TokenProvider.jsx'
+import { tokenLengths } from '../lib/token.js'
 import { identityClaims } from '../data/identity.js'
 import './token.css'
 
@@ -13,7 +14,8 @@ const STAGGER = 0.08 // s entre claims al entrar
 
 const ROWS = ['name', 'role', 'org', 'loc', 'picture', 'aud', 'iat', 'exp']
 const SEGMENTS = ['header', 'payload', 'signature']
-const PLACEHOLDER_LEN = { header: 36, payload: 300, signature: 43 }
+// Mismo largo que el token que llegará: el bloque no cambia de alto al llegar ni al descifrar.
+const PLACEHOLDER_LEN = tokenLengths()
 const CHARS = B64URL_CHARS
 
 const pad = (n) => String(n).padStart(2, '0')
@@ -49,8 +51,9 @@ function spoken(token, key, value) {
 }
 
 const noise = (n) => Array.from({ length: n }, () => CHARS[Math.floor(Math.random() * CHARS.length)]).join('')
+// Con el texto final conocido, ruido del mismo largo que conserva sus espacios (se parte igual).
 const placeholderFor = (key, final) =>
-  noise(final ? [...final].length : (PLACEHOLDER_LEN[key] ?? 14))
+  final ? scrambleFrame(final, 0) : noise(PLACEHOLDER_LEN[key] ?? 14)
 
 const query = (root, key) => root?.querySelector(`[data-key="${key}"]`)
 
@@ -121,6 +124,11 @@ export default function TokenSection() {
         const final = values[key]
         if (!node || final == null || r.shown.get(key) === final) continue
         r.aborts.get(key)?.abort()
+        // Del largo final ya, aunque su descifrado empiece más tarde (escalonado): así las barras
+        // del rotulador se miden enseguida sobre la maquetación final.
+        if (!instant && [...node.textContent].length !== [...final].length) {
+          node.textContent = scrambleFrame(final, 0)
+        }
         const ctl = new AbortController()
         r.aborts.set(key, ctl)
         r.shown.set(key, final)

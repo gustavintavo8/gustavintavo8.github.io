@@ -39,7 +39,7 @@ export const stats = [
   {
     value: 30,
     prefix: '~',
-    label: 'jugadores, más o menos',
+    label: 'jugadores',
     context: 'PachagasApp, en producción',
     spoken: 'unos 30',
   },

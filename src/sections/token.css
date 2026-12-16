@@ -35,7 +35,9 @@
   font-size: 14px;
   line-height: 1.75;
   white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  /* Corte en cualquier carácter (no tras los guiones del base64url): con mono, el número de
+     líneas solo depende del largo, así el bloque no baila mientras se descifra. */
+  word-break: break-all;
   position: relative;
 }
 

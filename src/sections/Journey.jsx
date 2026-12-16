@@ -67,7 +67,10 @@ export default function Journey() {
                 <h3 className="journey__milestone">{t.title}</h3>
                 <p className="journey__sub">{t.subtitle}</p>
               </div>
-              <p className="journey__date">{t.year}</p>
+              <p className="journey__date">
+                <time dateTime={t.datetime}>{t.year}</time>
+                {t.until && ` — ${t.until}`}
+              </p>
               <p className="journey__desc">{t.desc}</p>
             </li>
           ))}

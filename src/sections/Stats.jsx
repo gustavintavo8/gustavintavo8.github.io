@@ -38,10 +38,12 @@ export default function Stats() {
         }
 
         // Cada fila cuenta escribiendo en un nodo de texto; el valor final sigue en el DOM
-        // (texto solo para lectores) todo el rato.
-        const targets = rows.map((row, i) => {
-          const node = row.querySelector('.stats__count').firstChild
-          const { prefix = '', suffix = '', value } = stats[i]
+        // (texto solo para lectores) todo el rato. Cada cifra lleva sus datos en data-*.
+        const targets = rows.map((row) => {
+          const count = row.querySelector('.stats__count')
+          const node = count.firstChild
+          const { prefix = '', suffix = '' } = count.dataset
+          const value = Number(count.dataset.value)
           node.nodeValue = `${prefix}0${suffix}`
           return { node, prefix, suffix, value }
         })
@@ -99,6 +101,9 @@ export default function Stats() {
                 <span
                   className="stats__count"
                   aria-hidden="true"
+                  data-value={s.value}
+                  data-prefix={s.prefix ?? ''}
+                  data-suffix={s.suffix ?? ''}
                   style={{ minWidth: `${text.length}ch` }}
                 >
                   {text}
