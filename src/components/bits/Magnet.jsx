@@ -4,6 +4,7 @@
  * divisor del desplazamiento), pero movido con gsap.quickTo sobre `x`/`y` (solo transform) en
  * lugar del muelle propio, con un tope de desplazamiento para que el texto siga legible.
  * Solo actúa con puntero fino y sin movimiento reducido; vuelve a su sitio al salir del radio.
+ * Solo escucha el puntero mientras el elemento (con su radio) está en pantalla.
  */
 import { useEffect, useRef } from 'react'
 import { gsap } from '../../motion/gsap.js'
@@ -55,12 +56,30 @@ export default function Magnet({ children, padding = 120, strength = 10, max = 1
         toX(0)
         toY(0)
       }
+      // El ratón sale de la ventana (mouseout sin destino) o la ventana pierde el foco.
+      const onOut = (e) => {
+        if (!e.relatedTarget) onLeave()
+      }
 
-      window.addEventListener('pointermove', onMove, { passive: true })
-      document.documentElement.addEventListener('pointerleave', onLeave)
+      let listening = false
+      const listen = (on) => {
+        if (on === listening) return
+        listening = on
+        const method = on ? 'addEventListener' : 'removeEventListener'
+        window[method]('pointermove', onMove, { passive: true })
+        document[method]('mouseout', onOut)
+        window[method]('blur', onLeave)
+        if (!on) onLeave()
+      }
+      const io = new IntersectionObserver((entries) => listen(entries[entries.length - 1].isIntersecting), {
+        rootMargin: `${padding}px`,
+      })
+      io.observe(el)
+
       return () => {
-        window.removeEventListener('pointermove', onMove)
-        document.documentElement.removeEventListener('pointerleave', onLeave)
+        io.disconnect()
+        active = false // sin tween de vuelta: clearProps lo deja en su sitio
+        listen(false)
         gsap.set(el, { clearProps: 'transform' })
       }
     })

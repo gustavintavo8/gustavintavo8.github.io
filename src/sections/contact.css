@@ -73,16 +73,18 @@
   font-variation-settings: 'opsz' 96;
   line-height: 1;
   letter-spacing: -0.04em;
+  /* El tracking negativo también va tras la última letra: sin esto, su tinta se pasaría del
+     margen derecho que ajusta useFitText. */
+  padding-inline-end: 0.04em;
   white-space: nowrap;
 }
 
-.contact__email-part {
-  display: inline;
-}
-
+/* Por debajo de 640px, dos líneas: el ancho mínimo solo puede partir en el <wbr> (usuario /
+   @dominio), y la más ancha es la que ajusta useFitText. */
 @media (max-width: 639px) {
-  .contact__email-part {
-    display: block;
+  .contact__email-text {
+    width: min-content;
+    white-space: normal;
   }
 }
 

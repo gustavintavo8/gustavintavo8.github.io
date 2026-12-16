@@ -2,6 +2,12 @@ import { useEffect, useRef } from 'react'
 import { ScrollTrigger } from '../motion/gsap.js'
 import { useLenis } from '../motion/SmoothScroll.jsx'
 
+// Tras saltar a un ancla, la página aún puede cambiar de alto por encima del destino (la fuente,
+// los artículos del blog que llegan aparte, las imágenes). Durante este rato, cada cambio de alto
+// vuelve a apuntar al destino, salvo que el usuario ya haya movido el scroll él mismo.
+const SETTLE_MS = 3000
+const USER_INPUT = ['wheel', 'touchstart', 'keydown', 'pointerdown']
+
 // Recibe la ubicación YA mostrada (tras cubrir la cortina), no la del router.
 export default function ScrollToTop({ location }) {
   const lenis = useLenis()
@@ -19,6 +25,7 @@ export default function ScrollToTop({ location }) {
     prevPath.current = pathname
     let raf = 0
     let tries = 0
+    let stopSettling = () => {}
 
     const toTop = () => {
       const l = lenisRef.current
@@ -40,12 +47,31 @@ export default function ScrollToTop({ location }) {
         return
       }
       ScrollTrigger.refresh()
-      const l = lenisRef.current
-      // Lenis mide el alto de la página con 250 ms de retardo: recién montada la ruta aún
-      // tendría el de la anterior y recortaría el destino (p. ej. /blog → /#proyectos acaba en 0).
-      l?.resize()
-      if (l) l.scrollTo(el, { immediate: routeChanged })
-      else el.scrollIntoView({ behavior: routeChanged ? 'auto' : 'smooth' })
+      const go = (immediate) => {
+        const l = lenisRef.current
+        // Lenis mide el alto de la página con 250 ms de retardo: recién montada la ruta aún
+        // tendría el de la anterior y recortaría el destino (p. ej. /blog → /#proyectos acaba en 0).
+        l?.resize()
+        if (l) l.scrollTo(el, { immediate })
+        else el.scrollIntoView({ behavior: 'auto' }) // sin Lenis (movimiento reducido): salto
+      }
+      go(routeChanged)
+
+      let height = document.documentElement.scrollHeight
+      const ro = new ResizeObserver(() => {
+        const h = document.documentElement.scrollHeight
+        if (h === height) return
+        height = h
+        go(false)
+      })
+      const timer = setTimeout(() => stopSettling(), SETTLE_MS)
+      stopSettling = () => {
+        ro.disconnect()
+        clearTimeout(timer)
+        USER_INPUT.forEach((type) => window.removeEventListener(type, stopSettling))
+      }
+      ro.observe(document.body)
+      USER_INPUT.forEach((type) => window.addEventListener(type, stopSettling, { passive: true }))
     }
 
     if (hash) {
@@ -61,6 +87,7 @@ export default function ScrollToTop({ location }) {
     return () => {
       cancelAnimationFrame(raf)
       cancelAnimationFrame(refresh)
+      stopSettling()
     }
   }, [pathname, hash, key])
 

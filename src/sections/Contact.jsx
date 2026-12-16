@@ -19,21 +19,26 @@ const clock = new Intl.DateTimeFormat('es-ES', {
 })
 const now = () => clock.format(new Date())
 
-// Hora de Madrid, actualizada justo al cambiar el minuto (y luego cada 60 s).
+// Hora de Madrid, actualizada justo al cambiar el minuto. Cada espera se recalcula hasta el
+// siguiente minuto (un intervalo fijo se iría desfasando) y al volver a la pestaña se corrige
+// enseguida (los temporizadores de una pestaña oculta se retrasan).
 function useMadridTime() {
   const [time, setTime] = useState(now)
   useEffect(() => {
-    let interval
-    const timeout = setTimeout(
-      () => {
-        setTime(now())
-        interval = setInterval(() => setTime(now()), 60000)
-      },
-      60000 - (Date.now() % 60000) + 20,
-    )
+    let timer = 0
+    const tick = () => {
+      setTime(now())
+      clearTimeout(timer)
+      timer = setTimeout(tick, 60000 - (Date.now() % 60000) + 20)
+    }
+    const onVisible = () => {
+      if (!document.hidden) tick()
+    }
+    timer = setTimeout(tick, 60000 - (Date.now() % 60000) + 20)
+    document.addEventListener('visibilitychange', onVisible)
     return () => {
-      clearTimeout(timeout)
-      clearInterval(interval)
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange', onVisible)
     }
   }, [])
   return time
@@ -134,9 +139,11 @@ export default function Contact() {
         <Magnet className="contact__email-wrap">
           <div className="contact__email-enter">
             <a href={`mailto:${EMAIL}`} className="contact__email" aria-label={EMAIL}>
+              {/* En móvil parte en dos líneas por el <wbr> (un corte blando): al copiar sale
+                  la dirección seguida, sin salto de línea. */}
               <span ref={emailRef} className="contact__email-text" aria-hidden="true">
-                <span className="contact__email-part">{EMAIL_USER}</span>
-                <span className="contact__email-part">@{EMAIL_HOST}</span>
+                {EMAIL_USER}
+                <wbr />@{EMAIL_HOST}
               </span>
             </a>
           </div>
