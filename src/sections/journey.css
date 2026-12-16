@@ -8,6 +8,11 @@
   color: var(--ink);
 }
 
+/* Le sigue el Blog, también sobre piedra: el relleno doble se leía como un hueco (ver .stats). */
+.journey:has(+ .blog-teaser) {
+  padding-bottom: 0;
+}
+
 .journey__title {
   margin: 0;
   padding: 0 var(--m) clamp(48px, 7vh, 88px);

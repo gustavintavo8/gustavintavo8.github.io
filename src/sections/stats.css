@@ -8,6 +8,12 @@
   color: var(--ink);
 }
 
+/* Le sigue Sobre mí, también sobre piedra: sin cambio de color que marque el límite, los dos
+   rellenos sumados (288px a 1440, 270px a 390) se leían como un hueco. Basta el de Sobre mí. */
+.stats:has(+ .about) {
+  padding-bottom: 0;
+}
+
 .stats__title {
   margin: 0;
   padding: 0 var(--m) clamp(48px, 7vh, 88px);
