@@ -4,7 +4,7 @@ export default function SEO({ title, description, url }) {
   const fullTitle = title
     ? `${title} — Gustavo Sobrado`
     : 'Gustavo Sobrado — Backend Developer .NET · Identidad digital'
-  const desc = description || 'Portfolio de Gustavo Sobrado Aller, desarrollador backend .NET en Kirey: identidad digital (OAuth 2.0 / OpenID Connect) y Azure. Proyectos con IA: LegalDev y PachagasApp.'
+  const desc = description || 'Portfolio de Gustavo Sobrado Aller, desarrollador backend .NET en Kirey: identidad digital (OAuth 2.0 / OpenID Connect) y Azure. Proyectos: LegalDev y PachagasApp.'
   const image = 'https://gustavintavo8.github.io/og.png'
   const pageUrl = url || 'https://gustavintavo8.github.io/'
 

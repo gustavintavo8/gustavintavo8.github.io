@@ -13,15 +13,17 @@ export default function Home() {
   return (
     <>
       <SEO />
-      <Hero />
-      <TokenSection />
-      <Projects />
-      <Stats />
-      <About />
-      <Stack />
-      <Journey />
-      <BlogTeaser />
-      <Contact />
+      <main>
+        <Hero />
+        <TokenSection />
+        <Projects />
+        <Stats />
+        <About />
+        <Stack />
+        <Journey />
+        <BlogTeaser />
+        <Contact />
+      </main>
     </>
   )
 }
